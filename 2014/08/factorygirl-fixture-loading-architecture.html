@@ -5,22 +5,15 @@
     <meta name="robots" content="index,follow,noarchive" />
     <meta name="referrer" content="unsafe-url" />
     <meta name="google-site-verification" content="AsHuqJn6JTx4Dv28BuiAGoIs12P5qrs4VtBmoBX2kow" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="author" content="kinjouj" />
     <meta name="description" content="普段、Railsとかを使う分にはfactory\_girl\_railsなパッケージが勝手にやってくれるから良いけどそうじゃない環境(ActiveRecordを単体で使ってるようなケースとか)の場合には" />
+    <title>FactoryGirlのロードの仕組み - kinjouj.github.io</title>
     <meta property="og:title" content="FactoryGirlのロードの仕組み" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://kinjouj.github.io/2014/08/factorygirl-fixture-loading-architecture.html">
-    <title>FactoryGirlのロードの仕組み - kinjouj.github.io</title>
-    <link rel="author" href="https://www.hatena.ne.jp/kinjou__j/" />
     <link rel="canonical" href="https://kinjouj.github.io/2014/08/factorygirl-fixture-loading-architecture.html" />
-    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.min.css" />
-    <link rel="stylesheet" type="text/css" href="/css/style.css" />
-    <link rel="stylesheet" type="text/css" href="/css/prism.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/js/bootstrap.min.js" defer></script>
-    <script src="/js/prism.js" defer></script>
-    <script type="module" src="/js/webcomponents.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3593764998780061" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="/css/prism.css" />
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -34,6 +27,12 @@
   "description": "普段、Railsとかを使う分にはfactory\\_girl\\_railsなパッケージが勝手にやってくれるから良いけどそうじゃない環境(ActiveRecordを単体で使ってるようなケースとか)の場合には"
 }
     </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/js/bootstrap.min.js" defer></script>
+    <script type="module" src="/js/webcomponents.js"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3593764998780061" crossorigin="anonymous"></script>
   </head>
   <body>
     <nav class="navbar navbar-expand p-0 sticky-top">
@@ -67,27 +66,27 @@
     <div class="container mt-5">
       <div class="row g-0">
         <div class="col col-lg-8 ms-auto">
-          <main id="content" role="main">
+          <main id="content">
             <div class="entry">
-              <div class="entry-date fs-4 fw-bold mb-2">
-                <time datetime="2014-08-05">
-                  <a href="/archives/2014/08">
-                  <span class="entry-date-year">2014</span>
-                  <span class="hyphen">-</span>
-                  <span class="entry-date-month">8</span>
-                  <span class="hyphen">-</span>
-                  <span class="entry-date-day">5</span>
-                  </a>
-                </time>
-              </div>
-              <h1 class="entry-title fs-3 fw-bold my-3">FactoryGirlのロードの仕組み</h1>
-              <hr />
-              <p class="entry-categories d-flex position-relative gap-3 m-0">
-                <a href="/archives/categories/rspec" class="fs-5">rspec</a>
-                <a href="/archives/categories/ruby" class="fs-5">Ruby</a>
-              </p>
-              <div class="entry-content fs-6 text-break my-4">
-                <p>普段、Railsとかを使う分にはfactory_girl_railsなパッケージが勝手にやってくれるから良いけどそうじゃない環境(ActiveRecordを単体で使ってるようなケースとか)の場合には</p>
+  <div class="entry-date fs-4 fw-bold mb-2">
+    <time datetime="2014-08-05">
+      <a href="/archives/2014/08">
+      <span class="entry-date-year">2014</span>
+      <span class="hyphen">-</span>
+      <span class="entry-date-month">8</span>
+      <span class="hyphen">-</span>
+      <span class="entry-date-day">5</span>
+      </a>
+    </time>
+  </div>
+  <h1 class="entry-title fs-3 fw-bold my-3">FactoryGirlのロードの仕組み</h1>
+  <hr />
+  <p class="entry-categories d-flex position-relative gap-3 m-0">
+    <a href="/archives/categories/rspec" class="fs-5">rspec</a>
+    <a href="/archives/categories/ruby" class="fs-5">Ruby</a>
+  </p>
+  <div class="entry-content fs-6 text-break my-4">
+    <p>普段、Railsとかを使う分にはfactory_girl_railsなパッケージが勝手にやってくれるから良いけどそうじゃない環境(ActiveRecordを単体で使ってるようなケースとか)の場合には</p>
 <pre class="line-numbers"><code class="language-rb">require &quot;factory_girl&quot;
 
 FactoryGirl.find_definitions
@@ -104,34 +103,36 @@ end
 
 <p>まぁそんな感じで。よく忘れるのでメモっておく</p>
 
-              </div>
-              <div class="entry-similarity">
-                <fieldset class="rounded-1 p-2 pb-0">
-                  <legend>関連記事</legend>
-                  <ul>
-                    <li class="my-1">
-                      <a href="/2013/06/factorygirl.html" class="d-block p-2">FactoryGirlを使ってみる</a>
-                    </li>
-                    <li class="my-1">
-                      <a href="/2014/07/rails-generate-factorygirl-fixtures.html" class="d-block p-2">rails generateでFactoryGirl Fixtures</a>
-                    </li>
-                    <li class="my-1">
-                      <a href="/2014/08/activerecord-polymorphic-association.html" class="d-block p-2">ActiveRecordのpolymorphic</a>
-                    </li>
-                    <li class="my-1">
-                      <a href="/2014/07/rails-omnioauth-facebook-login.html" class="d-block p-2">OmniAuthを使ってfacebookログインする</a>
-                    </li>
-                    <li class="my-1">
-                      <a href="/2012/10/rails3-rspec-testing-5-spork-headless.html" class="d-block p-2">Rails3+RSpecでのテストを勉強してみる (5) - Spork+Headless -</a>
-                    </li>
-                  </ul>
-                </fieldset>
-              </div>
-            </div>
-            <div class="paginator d-flex my-5">
-              <a href="/2014/08/activerecord-polymorphic-association.html" rel="prev">&lt;&nbsp;ActiveRecordのpolymorphic</a>
-              <a href="/2014/08/activerecord-optimistic-locking.html" rel="next">ActiveRecord Optimistic Locking&nbsp;&gt;</a>
-            </div>
+  </div>
+  <div class="entry-similarity">
+    <fieldset class="rounded-1 p-2 pb-0">
+      <legend>関連記事</legend>
+      <ul>
+        <li class="my-1">
+          <a href="/2013/06/factorygirl.html" class="d-block p-2">FactoryGirlを使ってみる</a>
+        </li>
+        <li class="my-1">
+          <a href="/2014/07/rails-generate-factorygirl-fixtures.html" class="d-block p-2">rails generateでFactoryGirl Fixtures</a>
+        </li>
+        <li class="my-1">
+          <a href="/2014/08/activerecord-polymorphic-association.html" class="d-block p-2">ActiveRecordのpolymorphic</a>
+        </li>
+        <li class="my-1">
+          <a href="/2014/07/rails-omnioauth-facebook-login.html" class="d-block p-2">OmniAuthを使ってfacebookログインする</a>
+        </li>
+        <li class="my-1">
+          <a href="/2012/10/rails3-rspec-testing-5-spork-headless.html" class="d-block p-2">Rails3+RSpecでのテストを勉強してみる (5) - Spork+Headless -</a>
+        </li>
+      </ul>
+    </fieldset>
+  </div>
+</div>
+<div class="paginator d-flex my-5">
+  <a href="/2014/08/activerecord-polymorphic-association.html" rel="prev">&lt;&nbsp;ActiveRecordのpolymorphic</a>
+  <a href="/2014/08/activerecord-optimistic-locking.html" rel="next">ActiveRecord Optimistic Locking&nbsp;&gt;</a>
+</div>
+<script src="/js/prism.js" defer></script>
+
           </main>
         </div>
         <aside class="sidebar col-12 col-lg-4 ms-auto ps-5">
@@ -406,7 +407,7 @@ end
     </div>
     <footer class="text-center mt-5 py-4">Powered by simpress(octopress like site generator)</footer>
     <a href="#" class="top-elevator btn btn-primary" aria-label="ページトップ">
-      <i class="fas fa-arrow-up"></i>
+      <i class="fa-solid fa-arrow-up"></i>
     </a>
   </body>
 </html>
